@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Ahmet Tanis — IT student building toward penetration testing, red teaming, and adversary simulation."
+    />
+    <title>Ahmet Tanis | Offensive Security</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #eaf6ff;
+        --muted: #8aa8bd;
+        --dim: #4c697d;
+        --blue: #49b7ff;
+        --blue-bright: #83d4ff;
+        --blue-deep: #0a5d97;
+        --purple: #a876ff;
+        --purple-bright: #d4bdff;
+        --night: #05090d;
+        --surface: #091219;
+        --surface-2: #0d1a23;
+        --line: rgba(113, 194, 239, 0.15);
+        --font-display: "Space Grotesk", system-ui, sans-serif;
+        --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        min-width: 320px;
+        margin: 0;
+        overflow-x: hidden;
+        color: var(--ink);
+        background: var(--night);
+        font-family: var(--font-display);
+      }
+      body::before {
+        position: fixed;
+        z-index: -2;
+        inset: 0;
+        content: "";
+        background:
+          radial-gradient(circle at 70% -10%, rgba(0, 128, 220, 0.22), transparent 30rem),
+          radial-gradient(circle at 5% 5%, rgba(139, 83, 255, 0.18), transparent 28rem),
+          radial-gradient(circle at 5% 47%, rgba(0, 92, 160, 0.12), transparent 30rem),
+          linear-gradient(105deg, #05090d, #07131d 52%, #05090d);
+      }
+      body::after {
+        position: fixed;
+        z-index: -1;
+        inset: 0;
+        pointer-events: none;
+        content: "";
+        opacity: 0.16;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.014) 1px, transparent 1px);
+        background-size: 34px 34px;
+        mask-image: linear-gradient(to bottom, black, transparent 80%);
+      }
+      a { color: inherit; text-decoration: none; }
+      button { font: inherit; }
+
+      .shell { width: min(1160px, calc(100% - 3rem)); margin: 0 auto; }
+      .mono { font-family: var(--font-mono); }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin: 0 0 1rem;
+        color: var(--blue);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .eyebrow::before { width: 1.8rem; height: 1px; content: ""; background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+
+      .site-header {
+        position: fixed;
+        z-index: 10;
+        top: 0;
+        right: 0;
+        left: 0;
+        border-bottom: 1px solid rgba(113, 194, 239, 0.2);
+        transition: background 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
+      }
+      .site-header.is-scrolled { border-color: rgba(168, 118, 255, 0.3); background: rgba(5, 9, 13, 0.8); backdrop-filter: blur(16px); }
+      .nav { display: flex; align-items: center; justify-content: space-between; min-height: 74px; }
+      .brand { display: inline-flex; align-items: center; gap: 0.56rem; font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; }
+      .brand-mark { display: grid; width: 1.85rem; height: 1.85rem; place-items: center; border: 1px solid var(--blue); color: var(--blue); box-shadow: inset 0 0 12px rgba(73, 183, 255, 0.14), 0 0 16px rgba(73, 183, 255, 0.13); }
+      .brand span { color: var(--blue); background: linear-gradient(90deg, var(--blue), var(--purple-bright)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+      .nav-links { display: flex; align-items: center; gap: 1.65rem; color: var(--muted); font-family: var(--font-mono); font-size: 0.7rem; }
+      .nav-links a { transition: color 0.18s ease; }
+      .nav-links a:hover, .nav-links a:focus-visible { color: var(--blue-bright); }
+      .nav-toggle { display: none; padding: 0.45rem; border: 0; color: var(--blue); background: transparent; cursor: pointer; }
+
+      .hero { position: relative; display: grid; min-height: 100svh; padding: 10.4rem 0 5rem; overflow: hidden; align-content: center; }
+      .hero-grid, .mission-rail, .scroll-note { position: relative; z-index: 1; }
+      .scanner { position: absolute; inset: 0 -20%; pointer-events: none; opacity: 0.62; background: linear-gradient(180deg, transparent 0%, transparent 45%, rgba(168, 118, 255, 0.02) 46%, rgba(131, 212, 255, 0.3) 49%, rgba(168, 118, 255, 0.08) 51%, rgba(73, 183, 255, 0.03) 52%, transparent 54%, transparent 100%); transform: translateY(-70%); animation: scan 8s cubic-bezier(.3,.07,.55,.98) infinite; }
+      .scanner::before { position: absolute; inset: 0; content: ""; opacity: 0.6; background: repeating-linear-gradient(90deg, transparent 0 10%, rgba(168, 118, 255, 0.1) 10.1% 10.15%, transparent 10.2% 20%); }
+      @keyframes scan { 0%, 12% { transform: translateY(-70%); } 70%, 100% { transform: translateY(92%); } }
+      .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 3.25rem; align-items: center; }
+      .terminal-line { display: flex; gap: 0.55rem; align-items: center; margin-bottom: 1.35rem; color: var(--blue); font-family: var(--font-mono); font-size: 0.81rem; }
+      .prompt { color: var(--blue-bright); }
+      .blink { display: inline-block; width: 0.5rem; height: 1rem; margin-left: 0.15rem; vertical-align: -0.16rem; background: var(--blue); box-shadow: 0 0 12px var(--blue); animation: blink 1.05s steps(1) infinite; }
+      @keyframes blink { 50% { opacity: 0; } }
+      h1 { max-width: 830px; margin: 0; font-size: clamp(3.9rem, 10vw, 8.4rem); line-height: 0.84; letter-spacing: -0.075em; }
+      .hero-name { opacity: 0; transform: translateY(22px); }
+      .hero-name.is-revealed { animation: name-reveal 0.75s cubic-bezier(.16, 1, .3, 1) forwards; }
+      @keyframes name-reveal { 0% { opacity: 0; filter: blur(9px); transform: translateY(22px); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; filter: blur(0); transform: translateY(0); } }
+      h1 .outlined { display: block; color: transparent; background: linear-gradient(90deg, var(--blue-bright), var(--purple-bright)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px rgba(191, 168, 255, 0.7); text-shadow: 0 0 32px rgba(112, 116, 255, 0.2); }
+      .hero-copy { max-width: 560px; margin: 1.9rem 0 0; color: #b9ccda; font-size: clamp(1rem, 1.6vw, 1.15rem); line-height: 1.7; }
+      .hero-copy strong { color: var(--blue-bright); font-weight: 500; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2.15rem; }
+      .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 46px; padding: 0.8rem 1.05rem; border: 1px solid var(--blue); color: #061119; background: linear-gradient(100deg, var(--blue), var(--purple-bright)); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: 0 0 22px rgba(112, 116, 255, 0.21); transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
+      .button:hover { transform: translateY(-2px); background: linear-gradient(100deg, var(--blue-bright), var(--purple)); box-shadow: 0 8px 26px rgba(128, 91, 255, 0.32); }
+      .button--ghost { color: var(--blue-bright); background: rgba(73, 183, 255, 0.035); box-shadow: none; }
+      .button--ghost:hover { background: rgba(73, 183, 255, 0.12); }
+
+      .operator-card { position: relative; padding: 1.25rem; border: 1px solid rgba(151, 139, 255, 0.43); background: linear-gradient(145deg, rgba(38, 31, 80, 0.78), rgba(10, 31, 46, 0.9)); box-shadow: 0 0 65px rgba(91, 73, 235, 0.16); }
+      .operator-card::after { position: absolute; width: 7px; height: 7px; right: -1px; bottom: -1px; content: ""; background: var(--blue); box-shadow: 0 0 15px var(--blue); }
+      .terminal-top { display: flex; align-items: center; justify-content: space-between; padding: 0.1rem 0.3rem 0.9rem; color: var(--dim); font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; }
+      .dots { display: flex; gap: 0.28rem; }
+      .dots i { width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--dim); }
+      .operator-window { padding: 1.65rem; border: 1px solid var(--line); background: rgba(1, 7, 11, 0.68); font-family: var(--font-mono); }
+      .operator-summary { display: flex; align-items: center; gap: 0.95rem; padding-bottom: 1.15rem; border-bottom: 1px solid var(--line); }
+      .operator-emblem { display: grid; width: 4.25rem; height: 4.25rem; flex: 0 0 4.25rem; place-items: center; border: 1px solid var(--purple-bright); color: var(--blue-bright); background: radial-gradient(circle, rgba(115, 126, 255, 0.33), transparent 67%); font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; letter-spacing: -0.12em; box-shadow: inset 0 0 18px rgba(128, 103, 255, 0.28), 0 0 22px rgba(115, 126, 255, 0.24); transform: rotate(45deg); }
+      .operator-emblem b { display: block; transform: rotate(-45deg); }
+      .operator-label { margin: 0; color: var(--blue); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; }
+      .operator-identity { margin: 0.25rem 0 0; color: var(--ink); font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.055em; }
+      .operator-identity em { color: var(--blue); font-style: normal; }
+      .terminal-output { min-height: 5.9rem; padding: 1.45rem 0 0.8rem; color: var(--muted); font-size: 0.77rem; line-height: 1.75; }
+      .terminal-output .command { color: var(--blue); }
+      .terminal-input-form { display: flex; align-items: center; gap: 0.5rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .terminal-input-form span { color: var(--blue); font-size: 0.72rem; white-space: nowrap; }
+      .terminal-input { width: 100%; min-width: 0; padding: 0.85rem 0; border: 0; outline: 0; color: var(--blue-bright); background: transparent; font-family: var(--font-mono); font-size: 0.72rem; }
+      .terminal-input::placeholder { color: var(--dim); }
+      .terminal-shortcuts { display: flex; flex-wrap: wrap; gap: 0.45rem; padding-top: 0.9rem; }
+      .terminal-shortcuts button { padding: 0.37rem 0.48rem; border: 1px solid var(--line); color: var(--muted); background: rgba(73, 183, 255, 0.03); font-family: var(--font-mono); font-size: 0.6rem; cursor: pointer; transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease; }
+      .terminal-shortcuts button:hover, .terminal-shortcuts button:focus-visible { border-color: rgba(73, 183, 255, 0.55); color: var(--blue-bright); background: rgba(73, 183, 255, 0.11); }
+      .signal { display: flex; align-items: center; gap: 0.55rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--blue-bright); font-size: 0.64rem; letter-spacing: 0.06em; }
+      .signal::before { width: 0.45rem; height: 0.45rem; border-radius: 50%; content: ""; background: var(--blue); box-shadow: 0 0 11px var(--blue); animation: pulse 2s ease infinite; }
+      @keyframes pulse { 50% { opacity: 0.32; transform: scale(0.72); } }
+      .mission-rail { display: grid; grid-template-columns: 1fr; margin-top: 3.3rem; border: 1px solid rgba(152, 139, 255, 0.28); background: linear-gradient(90deg, rgba(8, 42, 66, 0.47), rgba(52, 29, 96, 0.35)); }
+      .mission-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 76px; padding: 0.9rem 1.2rem; }
+      .mission-item span { color: var(--purple-bright); font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; }
+      .mission-item b { color: var(--blue-bright); font-family: var(--font-display); font-size: clamp(1.05rem, 2vw, 1.4rem); font-weight: 600; letter-spacing: -0.04em; }
+      .mission-item b em { color: var(--purple-bright); font-style: normal; }
+      .mission-item small { color: var(--muted); font-family: var(--font-mono); font-size: 0.61rem; text-align: right; }
+      .scroll-note { display: flex; align-items: center; gap: 0.75rem; margin-top: 3.4rem; color: var(--dim); font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; }
+      .scroll-note::after { width: 3.25rem; height: 1px; content: ""; background: var(--dim); }
+
+      section { scroll-margin-top: 74px; }
+      .section { padding: 7.6rem 0; }
+      .section--split { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(3, 12, 18, 0.32); }
+      .section-head { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2.75rem; }
+      h2 { margin: 0; font-size: clamp(2.25rem, 5vw, 4.35rem); line-height: 0.96; letter-spacing: -0.065em; }
+      .section-number { color: var(--dim); font-family: var(--font-mono); font-size: 0.69rem; letter-spacing: 0.1em; }
+      .about-grid { display: grid; grid-template-columns: 0.76fr 1.24fr; gap: 4rem; }
+      .about-pull { color: var(--blue-bright); font-size: clamp(1.35rem, 2.4vw, 1.9rem); font-weight: 500; line-height: 1.35; letter-spacing: -0.04em; }
+      .about-copy { max-width: 690px; color: var(--muted); font-size: 1.04rem; line-height: 1.8; }
+      .about-copy p { margin: 0 0 1.1rem; }
+      .about-copy p:last-child { margin-bottom: 0; }
+      .meta-row { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.8rem; }
+      .tag { padding: 0.46rem 0.65rem; border: 1px solid var(--line); color: var(--blue-bright); background: rgba(73, 183, 255, 0.045); font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.04em; }
+
+      .capability-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); }
+      .capability { min-height: 222px; padding: 1.55rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(5, 14, 20, 0.34); transition: background 0.24s ease, box-shadow 0.24s ease, transform 0.24s ease; }
+      .capability:nth-child(3n) { border-right: 0; }
+      .capability:nth-last-child(-n + 3) { border-bottom: 0; }
+      .capability:hover { z-index: 1; background: linear-gradient(145deg, rgba(31, 121, 176, 0.18), rgba(105, 61, 172, 0.1)); box-shadow: 0 0 24px rgba(119, 88, 255, 0.13); transform: translateY(-4px); }
+      .capability-code { display: block; margin-bottom: 2.6rem; color: var(--blue); font-family: var(--font-mono); font-size: 0.68rem; }
+      .capability h3 { margin: 0 0 0.65rem; font-size: 1.24rem; letter-spacing: -0.035em; }
+      .capability p { margin: 0; color: var(--muted); font-family: var(--font-mono); font-size: 0.71rem; line-height: 1.7; }
+      .attack-flow { position: relative; display: flex; align-items: stretch; margin-top: 1rem; border: 1px solid var(--line); overflow: hidden; background: rgba(4, 13, 19, 0.43); }
+      .attack-flow::after { position: absolute; top: 0; left: -34%; width: 30%; height: 1px; pointer-events: none; content: ""; background: linear-gradient(90deg, transparent, var(--blue-bright), var(--purple-bright), transparent); box-shadow: 0 0 14px var(--purple); animation: path-signal 4.5s ease-in-out infinite; }
+      @keyframes path-signal { 0%, 12% { transform: translateX(0); opacity: 0; } 19% { opacity: 1; } 72% { opacity: 1; } 84%, 100% { transform: translateX(450%); opacity: 0; } }
+      .attack-stage { position: relative; flex: 1; min-height: 132px; padding: 1.15rem; border-right: 1px solid var(--line); }
+      .attack-stage:last-child { border-right: 0; }
+      .attack-stage:not(:last-child)::after { position: absolute; z-index: 1; top: 50%; right: -0.38rem; color: var(--blue); content: "›"; font-family: var(--font-mono); font-size: 1.25rem; transform: translateY(-50%); }
+      .attack-stage span { display: block; color: var(--blue); font-family: var(--font-mono); font-size: 0.6rem; }
+      .attack-stage b { display: block; margin-top: 1.75rem; color: var(--ink); font-size: 0.9rem; font-weight: 500; letter-spacing: -0.025em; }
+      .attack-stage small { display: block; margin-top: 0.28rem; color: #a8c8dc; font-family: var(--font-mono); font-size: 0.59rem; text-shadow: 0 0 8px rgba(104, 196, 255, 0.5), 0 0 14px rgba(168, 118, 255, 0.2); }
+
+      .lab-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+      .lab-card { position: relative; min-height: 235px; padding: 1.35rem; border: 1px solid var(--line); overflow: hidden; background: linear-gradient(145deg, rgba(17, 47, 65, 0.46), rgba(4, 11, 16, 0.15)); transition: border-color 0.24s ease, box-shadow 0.24s ease, transform 0.24s ease; }
+      .lab-card::before { position: absolute; right: -1.3rem; bottom: -3.65rem; color: rgba(73, 183, 255, 0.07); content: attr(data-index); font-family: var(--font-display); font-size: 9rem; font-weight: 700; letter-spacing: -0.14em; }
+      .lab-card::after { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; content: ""; background: linear-gradient(90deg, var(--blue), var(--purple)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease; }
+      .lab-card:hover { border-color: rgba(169, 139, 255, 0.58); box-shadow: 0 12px 31px rgba(87, 67, 207, 0.2); transform: translateY(-5px); }
+      .lab-card:hover::after { transform: scaleX(1); }
+      .lab-card span { position: relative; display: block; color: var(--blue); font-family: var(--font-mono); font-size: 0.68rem; }
+      .lab-card h3 { position: relative; margin: 3.7rem 0 0.55rem; font-size: 1.3rem; letter-spacing: -0.045em; }
+      .lab-card p { position: relative; margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.6; }
+      .lab-stat { position: relative; display: block; margin-top: 1rem; color: var(--blue-bright); font-family: var(--font-mono); font-size: 1.2rem; font-weight: 500; letter-spacing: -0.05em; text-shadow: 0 0 15px rgba(73, 183, 255, 0.26); }
+      .lab-stat em { margin-left: 0.22rem; color: var(--purple-bright); font-size: 0.58rem; font-style: normal; letter-spacing: 0.03em; }
+
+      .path-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1rem; }
+      .path-card { padding: 2.25rem; border: 1px solid var(--line); background: rgba(5, 14, 20, 0.42); }
+      .path-card--primary { border-color: rgba(73, 183, 255, 0.34); background: linear-gradient(135deg, rgba(16, 68, 99, 0.55), rgba(5, 14, 20, 0.6)); }
+      .path-kicker { color: var(--blue); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
+      .path-card h3 { max-width: 560px; margin: 0.75rem 0 1rem; font-size: clamp(1.55rem, 3vw, 2.4rem); line-height: 1.04; letter-spacing: -0.055em; }
+      .path-card p { max-width: 550px; margin: 0; color: var(--muted); line-height: 1.7; }
+      .progress { height: 4px; margin-top: 2rem; overflow: hidden; background: rgba(147, 209, 245, 0.15); }
+      .progress i { display: block; width: 44%; height: 100%; background: var(--blue); box-shadow: 0 0 14px var(--blue); }
+      .path-note { display: flex; justify-content: space-between; margin-top: 0.6rem; color: var(--dim); font-family: var(--font-mono); font-size: 0.64rem; }
+      .direction-list { display: grid; gap: 1rem; margin-top: 1.65rem; }
+      .direction-list div { display: flex; align-items: center; gap: 0.7rem; color: #b7ccdb; font-family: var(--font-mono); font-size: 0.75rem; }
+      .direction-list div::before { color: var(--blue); content: ">"; }
+
+      .empty-terminal { position: relative; padding: clamp(1.6rem, 5vw, 4rem); border: 1px solid rgba(73, 183, 255, 0.28); overflow: hidden; background: linear-gradient(135deg, rgba(15, 57, 82, 0.52), rgba(4, 9, 13, 0.83)); }
+      .empty-terminal::after { position: absolute; right: -0.2rem; bottom: -1.85rem; color: rgba(73, 183, 255, 0.055); content: "//"; font-family: var(--font-mono); font-size: 12rem; font-weight: 700; }
+      .empty-terminal .command { color: var(--blue); font-family: var(--font-mono); font-size: 0.78rem; }
+      .empty-terminal h3 { position: relative; margin: 1.1rem 0 0.65rem; font-size: clamp(1.8rem, 4vw, 3.1rem); letter-spacing: -0.06em; }
+      .empty-terminal p { position: relative; max-width: 510px; margin: 0; color: var(--muted); line-height: 1.7; }
+      .empty-terminal .status { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.9rem; color: var(--blue-bright); font-family: var(--font-mono); font-size: 0.69rem; }
+      .empty-terminal .status::before { width: 0.45rem; height: 0.45rem; content: ""; background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+
+      .contact-wrap { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 3rem; align-items: end; }
+      .contact-intro { max-width: 400px; color: var(--muted); font-size: 1.05rem; line-height: 1.75; }
+      .contact-links { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+      .contact-link { display: flex; align-items: center; justify-content: space-between; min-height: 102px; padding: 1.25rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(4, 12, 17, 0.4); transition: color 0.2s ease, background 0.2s ease; }
+      .contact-link:hover { color: var(--blue-bright); background: rgba(26, 116, 173, 0.12); }
+      .contact-link:last-child { grid-column: 1 / -1; }
+      .contact-link span { display: block; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }
+      .contact-link small { display: block; margin-top: 0.42rem; color: var(--dim); font-family: var(--font-mono); font-size: 0.59rem; }
+      .contact-link b { color: var(--blue); font-family: var(--font-mono); font-size: 1rem; font-weight: 400; }
+
+      footer { padding: 1.75rem 0; border-top: 1px solid var(--line); }
+      .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--dim); font-family: var(--font-mono); font-size: 0.61rem; letter-spacing: 0.07em; text-transform: uppercase; }
+      .footer-row span:last-child { color: var(--blue); }
+
+      @media (max-width: 880px) {
+        .hero-grid, .about-grid, .contact-wrap { grid-template-columns: 1fr; gap: 2.5rem; }
+        .hero { padding-top: 8.4rem; }
+        .operator-card { max-width: 540px; }
+        .mission-rail { max-width: 540px; }
+        .lab-grid { grid-template-columns: repeat(2, 1fr); }
+        .capability-grid { grid-template-columns: repeat(2, 1fr); }
+        .capability:nth-child(3n) { border-right: 1px solid var(--line); }
+        .capability:nth-child(2n) { border-right: 0; }
+        .capability:nth-last-child(-n + 3) { border-bottom: 1px solid var(--line); }
+        .capability:nth-last-child(-n + 2) { border-bottom: 0; }
+        .path-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 650px) {
+        .shell { width: min(100% - 2rem, 1160px); }
+        .nav { min-height: 64px; }
+        .nav-toggle { display: block; }
+        .nav-links { position: absolute; top: 64px; right: 1rem; left: 1rem; display: none; flex-direction: column; align-items: stretch; gap: 0; border: 1px solid var(--line); background: #07121a; box-shadow: 0 18px 32px rgba(0, 0, 0, 0.28); }
+        .nav-links.is-open { display: flex; }
+        .nav-links a { padding: 1rem; border-bottom: 1px solid var(--line); }
+        .nav-links a:last-child { border-bottom: 0; }
+        .hero { min-height: auto; padding: 8.25rem 0 4.5rem; }
+        h1 { font-size: clamp(3.65rem, 19vw, 6rem); }
+        .section { padding: 5.25rem 0; }
+        .section-head { align-items: start; flex-direction: column; gap: 0.7rem; margin-bottom: 2rem; }
+        .lab-grid, .capability-grid, .contact-links { grid-template-columns: 1fr; }
+        .mission-item { align-items: flex-start; flex-direction: column; gap: 0.35rem; min-height: 0; padding: 1rem; }
+        .mission-item small { text-align: left; }
+        .capability, .capability:nth-child(n) { min-height: 185px; border-right: 0; border-bottom: 1px solid var(--line); }
+        .capability:last-child { border-bottom: 0; }
+        .attack-flow { display: grid; grid-template-columns: repeat(2, 1fr); }
+        .attack-stage { min-height: 112px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .attack-stage:nth-child(2n) { border-right: 0; }
+        .attack-stage:nth-last-child(-n + 2) { border-bottom: 0; }
+        .attack-stage:not(:last-child)::after { display: none; }
+        .attack-stage b { margin-top: 1.15rem; }
+        .lab-card { min-height: 190px; }
+        .path-card { padding: 1.5rem; }
+        .contact-link { min-height: 82px; }
+        .contact-link:last-child { grid-column: auto; }
+        .footer-row { align-items: flex-start; flex-direction: column; }
+      }
+      @media (max-width: 480px) {
+        .site-header { background: rgba(5, 9, 13, 0.74); backdrop-filter: blur(14px); }
+        .shell { width: min(100% - 1.5rem, 1160px); }
+        .brand { gap: 0.4rem; font-size: 0.68rem; }
+        .brand-mark { width: 1.65rem; height: 1.65rem; }
+        .nav { min-height: 60px; }
+        .nav-links { top: 60px; right: 0; left: 0; }
+        .nav-toggle { padding-right: 0; font-size: 0.72rem; }
+        .hero { padding: 7.1rem 0 3.7rem; }
+        .hero-grid { gap: 2.35rem; }
+        .terminal-line { margin-bottom: 1.05rem; font-size: 0.68rem; }
+        .eyebrow { gap: 0.48rem; margin-bottom: 0.85rem; font-size: 0.64rem; line-height: 1.45; }
+        .eyebrow::before { width: 1.2rem; }
+        h1 { font-size: clamp(3.25rem, 18vw, 4.65rem); }
+        .hero-copy { margin-top: 1.35rem; font-size: 0.96rem; line-height: 1.65; }
+        .hero-actions { display: grid; grid-template-columns: 1fr; gap: 0.65rem; margin-top: 1.7rem; }
+        .button { width: 100%; min-height: 50px; }
+        .operator-card { padding: 0.65rem; }
+        .terminal-top { padding: 0.12rem 0.16rem 0.65rem; font-size: 0.54rem; }
+        .operator-window { padding: 1rem; }
+        .operator-summary { gap: 0.72rem; padding-bottom: 0.85rem; }
+        .operator-emblem { width: 3.3rem; height: 3.3rem; flex-basis: 3.3rem; font-size: 1.12rem; }
+        .operator-identity { font-size: 1.08rem; }
+        .operator-label { font-size: 0.55rem; }
+        .terminal-output { min-height: 4.8rem; padding: 1rem 0 0.65rem; font-size: 0.68rem; }
+        .terminal-input-form { gap: 0.35rem; }
+        .terminal-input-form span { font-size: 0.6rem; }
+        .terminal-input { font-size: 0.67rem; }
+        .terminal-shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+        .terminal-shortcuts button { padding: 0.48rem 0.12rem; font-size: 0.53rem; }
+        .signal { margin-top: 0.75rem; padding-top: 0.75rem; font-size: 0.56rem; }
+        .mission-rail { margin-top: 2rem; }
+        .mission-item b { font-size: 1rem; }
+        .mission-item small { font-size: 0.54rem; }
+        .scroll-note { display: none; }
+        .section { padding: 4.25rem 0; }
+        h2 { font-size: clamp(2.15rem, 12vw, 3.35rem); }
+        .section-number { font-size: 0.6rem; }
+        .about-grid { gap: 1.7rem; }
+        .about-pull { font-size: 1.22rem; }
+        .about-copy { font-size: 0.94rem; line-height: 1.72; }
+        .meta-row { gap: 0.45rem; margin-top: 1.35rem; }
+        .tag { padding: 0.38rem 0.48rem; font-size: 0.58rem; }
+        .capability, .capability:nth-child(n) { min-height: 154px; padding: 1.15rem; }
+        .capability-code { margin-bottom: 1.45rem; }
+        .capability h3 { font-size: 1.12rem; }
+        .capability p { font-size: 0.67rem; }
+        .attack-flow { grid-template-columns: 1fr; }
+        .attack-stage, .attack-stage:nth-child(n) { min-height: 96px; padding: 0.95rem 1.05rem; border-right: 0; border-bottom: 1px solid var(--line); }
+        .attack-stage:last-child { border-bottom: 0; }
+        .attack-stage:not(:last-child)::after { display: block; top: auto; right: 1rem; bottom: -0.7rem; color: var(--purple-bright); content: "↓"; transform: none; }
+        .attack-stage b { margin-top: 0.72rem; }
+        .lab-grid { gap: 0.7rem; }
+        .lab-card { min-height: 174px; padding: 1.15rem; }
+        .lab-card h3 { margin-top: 2.35rem; }
+        .lab-stat { margin-top: 0.65rem; }
+        .path-card { padding: 1.25rem; }
+        .path-card h3 { font-size: 1.55rem; }
+        .path-card p { font-size: 0.9rem; }
+        .empty-terminal { padding: 1.35rem; }
+        .empty-terminal h3 { font-size: 1.7rem; }
+        .empty-terminal p, .contact-intro { font-size: 0.92rem; }
+        .contact-wrap { gap: 2rem; }
+        .contact-link { min-height: 76px; padding: 1rem; }
+      }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+    </style>
+  </head>
+  <body>
+    <header class="site-header" id="top">
+      <nav class="nav shell" aria-label="Primary navigation">
+        <a class="brand" href="#top" aria-label="Ahmet Tanis home"><b class="brand-mark">AT</b> <span>0xNX</span>/portfolio</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">[ menu ]</button>
+        <div class="nav-links" id="site-menu">
+          <a href="#about">About</a>
+          <a href="#skills">Skills</a>
+          <a href="#training">Training</a>
+          <a href="#writeups">Writeups</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero shell" aria-labelledby="hero-title">
+        <div class="scanner" aria-hidden="true"></div>
+        <div class="hero-grid">
+          <div>
+            <div class="terminal-line"><span class="prompt">ahmet@tanis:~$</span><span id="typed-command">whoami</span><i class="blink" aria-hidden="true"></i></div>
+            <p class="eyebrow">Offensive security student · Netherlands</p>
+            <h1 class="hero-name" id="hero-title">Ahmet<span class="outlined">Tanis.</span></h1>
+            <p class="hero-copy">Building toward <strong>penetration testing, red teaming,</strong> and adversary simulation through practical labs, hard problems, and an obsession with understanding how systems break.</p>
+            <div class="hero-actions">
+              <a class="button" href="#contact">Establish connection <span>↗</span></a>
+              <a class="button button--ghost" href="#about">Read profile <span>↓</span></a>
+            </div>
+          </div>
+
+          <aside class="operator-card" aria-label="Interactive operator terminal">
+            <div class="terminal-top"><span>0xnx.operator</span><span class="dots"><i></i><i></i><i></i></span></div>
+            <div class="operator-window">
+              <div class="operator-summary">
+                <div class="operator-emblem" aria-hidden="true"><b>AT</b></div>
+                <div><p class="operator-label">operator identity</p><p class="operator-identity">AHMET<em>@</em>TANIS</p></div>
+              </div>
+              <div class="terminal-output" id="terminal-output" aria-live="polite"><span class="command">$</span> Type <strong>help</strong> to inspect the system.</div>
+              <form class="terminal-input-form" id="terminal-form"><span>ahmet@tanis:~$</span><input class="terminal-input" id="terminal-input" type="text" autocomplete="off" spellcheck="false" aria-label="Terminal command" placeholder="try: mission" /></form>
+              <div class="terminal-shortcuts" aria-label="Terminal shortcuts"><button type="button" data-command="help">help</button><button type="button" data-command="profile">profile</button><button type="button" data-command="mission">mission</button><button type="button" data-command="stack">stack</button></div>
+              <div class="signal">SIGNAL_ACTIVE · OPEN_TO_CONNECT</div>
+            </div>
+          </aside>
+        </div>
+        <div class="mission-rail" aria-label="Primary career objective">
+          <div class="mission-item"><span>PRIMARY OBJECTIVE // 0x01</span><b>Penetration Tester <em>→ Red Team</em></b><small>CURIOUS BY DEFAULT · PERSISTENT BY CHOICE</small></div>
+        </div>
+        <div class="scroll-note">Scroll to inspect</div>
+      </section>
+
+      <section class="section section--split" id="about" aria-labelledby="about-title">
+        <div class="shell">
+          <div class="section-head"><div><p class="eyebrow">01 · profile</p><h2 id="about-title">The person<br />behind the shell.</h2></div><span class="section-number">/ ABOUT</span></div>
+          <div class="about-grid">
+            <div class="about-pull">I learn by taking things apart—then understanding why every piece worked.</div>
+            <div class="about-copy">
+              <p>I’m an IT student in the Netherlands focused on offensive security, penetration testing, and red teaming. I’m developing my capabilities through hands-on labs, self-study, and practical security challenges—with a clear goal: become a Penetration Tester.</p>
+              <p>My current work spans Hack The Box, VulnHub, Active Directory, and network security labs. Alongside this, working in IT Service Desk gives me practical exposure to the systems, users, and infrastructure security ultimately needs to protect.</p>
+              <div class="meta-row"><span class="tag">DETAIL-ORIENTED</span><span class="tag">CURIOUS</span><span class="tag">PERSISTENT</span><span class="tag">HANDS-ON</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="skills" aria-labelledby="skills-title">
+        <div class="shell">
+          <div class="section-head"><div><p class="eyebrow">02 · offensive operations</p><h2 id="skills-title">Core<br />competencies.</h2></div><span class="section-number">/ TOOLKIT</span></div>
+          <div class="capability-grid">
+            <article class="capability"><span class="capability-code">[ 01 ]</span><h3>Enumeration</h3><p>Nmap · service discovery<br />network reconnaissance</p></article>
+            <article class="capability"><span class="capability-code">[ 02 ]</span><h3>Web security</h3><p>Burp Suite · request analysis<br />vulnerability testing</p></article>
+            <article class="capability"><span class="capability-code">[ 03 ]</span><h3>Active Directory</h3><p>BloodHound · Impacket · NetExec<br />attack-path analysis</p></article>
+            <article class="capability"><span class="capability-code">[ 04 ]</span><h3>Exploitation</h3><p>Metasploit · privilege escalation<br />lateral movement</p></article>
+            <article class="capability"><span class="capability-code">[ 05 ]</span><h3>Traffic analysis</h3><p>Wireshark · network security<br />protocol inspection</p></article>
+            <article class="capability"><span class="capability-code">[ 06 ]</span><h3>Automation</h3><p>Python · Bash · PowerShell<br />Linux · Windows</p></article>
+          </div>
+          <div class="attack-flow" aria-label="Offensive security learning flow">
+            <div class="attack-stage"><span>PHASE_01</span><b>Recon</b><small>map the surface</small></div>
+            <div class="attack-stage"><span>PHASE_02</span><b>Enumerate</b><small>find the gaps</small></div>
+            <div class="attack-stage"><span>PHASE_03</span><b>Exploit</b><small>gain initial access</small></div>
+            <div class="attack-stage"><span>PHASE_04</span><b>Escalate</b><small>raise permissions</small></div>
+            <div class="attack-stage"><span>PHASE_05</span><b>Move</b><small>analyse the path</small></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--split" aria-labelledby="labs-title">
+        <div class="shell">
+          <div class="section-head"><div><p class="eyebrow">03 · hands-on terrain</p><h2 id="labs-title">Where I train.</h2></div><span class="section-number">/ LABS</span></div>
+          <div class="lab-grid">
+            <article class="lab-card" data-index="01"><span>01 / PLATFORM</span><h3>Hack The Box</h3><p>Practical machines and guided pathways for building an offensive mindset.</p><strong class="lab-stat">20 <em>MACHINES COMPLETED</em></strong></article>
+            <article class="lab-card" data-index="02"><span>02 / SYSTEMS</span><h3>VulnHub</h3><p>Independent vulnerable-machine practice from reconnaissance through root.</p></article>
+            <article class="lab-card" data-index="03"><span>03 / DOMAIN</span><h3>Active Directory</h3><p>Learning to map relationships, find weak paths, and move intentionally.</p></article>
+            <article class="lab-card" data-index="04"><span>04 / NETWORK</span><h3>Security Labs</h3><p>Working with Linux, Windows, services, protocols, and misconfigurations.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="training" aria-labelledby="training-title">
+        <div class="shell">
+          <div class="section-head"><div><p class="eyebrow">04 · development path</p><h2 id="training-title">Training in progress.</h2></div><span class="section-number">/ NOW</span></div>
+          <div class="path-grid">
+            <article class="path-card path-card--primary">
+              <span class="path-kicker">Current objective</span>
+              <h3>Hack The Box Certified Penetration Testing Specialist</h3>
+              <p>Pursuing CPTS to deepen real-world methodology: discovering vulnerabilities, chaining access, escalating privileges, and moving through environments with purpose.</p>
+              <div class="progress" aria-label="CPTS study in progress"><i></i></div>
+              <div class="path-note"><span>STATUS: IN PROGRESS</span><span>// 0xCPTS</span></div>
+            </article>
+            <aside class="path-card">
+              <span class="path-kicker">Long-range direction</span>
+              <h3>From pentesting to adversary simulation.</h3>
+              <div class="direction-list"><div>Penetration testing</div><div>Red teaming</div><div>Adversary simulation</div></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--split" id="writeups" aria-labelledby="writeups-title">
+        <div class="shell">
+          <div class="section-head"><div><p class="eyebrow">05 · research log</p><h2 id="writeups-title">Writeups.</h2></div><span class="section-number">/ COMING SOON</span></div>
+          <div class="empty-terminal">
+            <div class="command">$ ls ./writeups</div>
+            <h3>No public logs yet.</h3>
+            <p>I’m documenting the learning first. Writeups, technical notes, and practical research will appear here once they’re ready to be useful—not just visible.</p>
+            <div class="status">DIRECTORY_MONITORED</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="contact" aria-labelledby="contact-title">
+        <div class="shell">
+          <div class="contact-wrap">
+            <div>
+              <p class="eyebrow">06 · connect</p>
+              <h2 id="contact-title">Let’s talk<br />security.</h2>
+              <p class="contact-intro">I’m open to connecting with people in offensive security, penetration testing, and red teaming—and to opportunities where I can learn, contribute, and prove my capabilities.</p>
+            </div>
+            <div class="contact-links">
+              <a class="contact-link" href="https://github.com/0xNX-leet" target="_blank" rel="noreferrer"><div><span>GitHub</span><small>0xNX-leet</small></div><b>↗</b></a>
+              <a class="contact-link" href="https://www.linkedin.com/in/ahmet-t-051b58359/" target="_blank" rel="noreferrer"><div><span>LinkedIn</span><small>Ahmet T.</small></div><b>↗</b></a>
+              <a class="contact-link" href="https://profile.hackthebox.com/profile/019c33e3-9134-7380-a755-2344b7823651?utm_medium=copy_url" target="_blank" rel="noreferrer"><div><span>Hack The Box</span><small>0xNX</small></div><b>↗</b></a>
+              <a class="contact-link" href="https://tryhackme.com/p/0xNX" target="_blank" rel="noreferrer"><div><span>TryHackMe</span><small>0xNX</small></div><b>↗</b></a>
+              <a class="contact-link" href="https://discord.com/users/1293651907935735839" target="_blank" rel="noreferrer"><div><span>Discord</span><small>direct connection</small></div><b>↗</b></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-row shell"><span>© <span id="year"></span> Ahmet Tanis</span><span>Built for the next objective.</span></div>
+    </footer>
+
+    <script>
+      const header = document.querySelector('.site-header');
+      const navToggle = document.querySelector('.nav-toggle');
+      const navLinks = document.querySelector('.nav-links');
+      const year = document.querySelector('#year');
+      const terminalText = document.querySelector('#typed-command');
+      const heroName = document.querySelector('.hero-name');
+      const terminalForm = document.querySelector('#terminal-form');
+      const terminalInput = document.querySelector('#terminal-input');
+      const terminalOutput = document.querySelector('#terminal-output');
+      const command = 'whoami';
+
+      year.textContent = new Date().getFullYear();
+      window.addEventListener('scroll', () => header.classList.toggle('is-scrolled', window.scrollY > 18), { passive: true });
+      navToggle.addEventListener('click', () => {
+        const open = navLinks.classList.toggle('is-open');
+        navToggle.setAttribute('aria-expanded', open);
+      });
+      navLinks.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+        navLinks.classList.remove('is-open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }));
+
+      const terminalResponses = {
+        help: 'Available commands: profile · mission · stack · links · clear',
+        profile: 'Ahmet Tanis // Offensive Security Student // Netherlands',
+        mission: 'NOW: HTB CPTS study + IT Service Desk. TARGET: Penetration Tester.',
+        stack: 'Nmap · Burp Suite · BloodHound · Impacket · NetExec · Metasploit · Wireshark · Python · Bash · PowerShell',
+        links: 'Connection points are ready below: GitHub · LinkedIn · HTB · TryHackMe · Discord'
+      };
+      const runTerminalCommand = (value) => {
+        const commandName = value.trim().toLowerCase();
+        if (!commandName) return;
+        if (commandName === 'clear') {
+          terminalOutput.textContent = '$ console cleared.';
+        } else {
+          const response = terminalResponses[commandName] || `command not recognised: ${commandName}. Type help.`;
+          terminalOutput.textContent = `$ ${response}`;
+        }
+        terminalInput.value = '';
+      };
+      terminalForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        runTerminalCommand(terminalInput.value);
+      });
+      document.querySelectorAll('[data-command]').forEach((button) => button.addEventListener('click', () => runTerminalCommand(button.dataset.command)));
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        terminalText.textContent = '';
+        let cursor = 1;
+        const type = () => {
+          terminalText.textContent = command.slice(0, cursor++);
+          if (cursor <= command.length) {
+            window.setTimeout(type, 110);
+          } else {
+            window.setTimeout(() => heroName.classList.add('is-revealed'), 180);
+          }
+        };
+        window.setTimeout(type, 450);
+      } else {
+        heroName.classList.add('is-revealed');
+      }
+    </script>
+  </body>
+</html>
