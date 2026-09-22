@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="How Ahmet Tanis prepared for and passed the Hack The Box Certified Penetration Testing Specialist certification at 16." />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How I Passed CPTS at 16 | Ahmet Tanis" />
+    <meta property="og:description" content="31 weeks of study, 14/14 flags, a report submission, and a CPTS pass on the first attempt." />
+    <meta property="og:image" content="cert.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="How I Passed CPTS at 16 | Ahmet Tanis" />
+    <meta name="twitter:description" content="31 weeks of study, 14/14 flags, a report submission, and a CPTS pass on the first attempt." />
+    <meta name="twitter:image" content="cert.png" />
+    <title>How I Passed CPTS at 16 | Ahmet Tanis</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --ink: #eaf6ff;
+        --muted: #9bb4c5;
+        --dim: #587386;
+        --blue: #49b7ff;
+        --blue-bright: #83d4ff;
+        --purple: #a876ff;
+        --purple-bright: #d4bdff;
+        --night: #05090d;
+        --surface: #091219;
+        --line: rgba(113, 194, 239, 0.16);
+        --font-display: "Space Grotesk", system-ui, sans-serif;
+        --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        min-width: 320px;
+        margin: 0;
+        overflow-x: hidden;
+        color: var(--ink);
+        background: var(--night);
+        font-family: var(--font-display);
+      }
+      body::before {
+        position: fixed;
+        z-index: -2;
+        inset: 0;
+        content: "";
+        background:
+          radial-gradient(circle at 76% -8%, rgba(0, 128, 220, 0.2), transparent 31rem),
+          radial-gradient(circle at 7% 14%, rgba(139, 83, 255, 0.16), transparent 27rem),
+          linear-gradient(105deg, #05090d, #07131d 52%, #05090d);
+        animation: ambient-drift 20s ease-in-out infinite alternate;
+      }
+      @keyframes ambient-drift { 0% { filter: saturate(.96); transform: scale(1); } 100% { filter: saturate(1.12); transform: scale(1.055) translate3d(-.45%, .35%, 0); } }
+      body::after {
+        position: fixed;
+        z-index: -1;
+        inset: 0;
+        pointer-events: none;
+        content: "";
+        opacity: 0.15;
+        background-image: linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.014) 1px, transparent 1px);
+        background-size: 34px 34px;
+        mask-image: linear-gradient(to bottom, black, transparent 80%);
+        animation: grid-breathe 7s ease-in-out infinite alternate;
+      }
+      @keyframes grid-breathe { 0% { opacity: .1; } 100% { opacity: .2; } }
+      a { color: inherit; text-decoration: none; }
+      img { display: block; max-width: 100%; }
+      .shell { width: min(1160px, calc(100% - 3rem)); margin: 0 auto; }
+      .mono { font-family: var(--font-mono); }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin: 0 0 1rem;
+        color: var(--blue);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .eyebrow::before { width: 1.8rem; height: 1px; content: ""; background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+      .site-header {
+        position: sticky;
+        z-index: 10;
+        top: 0;
+        border-bottom: 1px solid rgba(113, 194, 239, 0.2);
+        background: rgba(5, 9, 13, 0.82);
+        backdrop-filter: blur(16px);
+      }
+      .reading-progress { position: fixed; z-index: 11; top: 73px; right: 0; left: 0; height: 3px; pointer-events: none; background: rgba(73,183,255,.08); }
+      .reading-progress span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple-bright)); box-shadow: 0 0 12px var(--blue); transform-origin: left; transition: width .08s linear; }
+      .nav { display: flex; align-items: center; justify-content: space-between; min-height: 74px; }
+      .brand { display: inline-flex; align-items: center; gap: 0.56rem; font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; }
+      .brand-mark { display: grid; width: 1.85rem; height: 1.85rem; place-items: center; border: 1px solid var(--blue); color: var(--blue); box-shadow: inset 0 0 12px rgba(73,183,255,.14), 0 0 16px rgba(73,183,255,.13); }
+      .brand span { color: var(--blue); background: linear-gradient(90deg, var(--blue), var(--purple-bright)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+      .nav-links { display: flex; align-items: center; gap: 1.65rem; color: var(--muted); font-family: var(--font-mono); font-size: 0.7rem; }
+      .nav-links a { transition: color .18s ease; }
+      .nav-links a:hover, .nav-links a:focus-visible { color: var(--blue-bright); }
+      .nav-toggle { display: none; padding: .45rem; border: 0; color: var(--blue); background: transparent; cursor: pointer; }
+      .article-hero { padding: clamp(4.5rem, 10vw, 8.25rem) 0 4rem; border-bottom: 1px solid var(--line); }
+      .back-link { display: inline-flex; gap: .6rem; align-items: center; margin-bottom: 3.1rem; color: var(--muted); font-family: var(--font-mono); font-size: .69rem; letter-spacing: .08em; text-transform: uppercase; transition: color .18s ease; }
+      .back-link:hover { color: var(--blue-bright); }
+      .back-link span { color: var(--blue); font-size: 1.1rem; }
+      .article-label { display: inline-flex; align-items: center; gap: .55rem; margin: 0 0 1.25rem; color: var(--blue); font-family: var(--font-mono); font-size: .72rem; letter-spacing: .11em; text-transform: uppercase; }
+      .article-label::before { width: .48rem; height: .48rem; border-radius: 50%; content: ""; background: var(--blue); box-shadow: 0 0 12px var(--blue); animation: label-pulse 2.2s ease-in-out infinite; }
+      @keyframes label-pulse { 50% { box-shadow: 0 0 23px var(--purple-bright); opacity: .6; transform: scale(.76); } }
+      h1 { max-width: 920px; margin: 0; font-size: clamp(3.3rem, 8vw, 7rem); line-height: .88; letter-spacing: -.075em; }
+      .gradient { color: transparent; background: linear-gradient(90deg, var(--blue-bright), var(--purple-bright), var(--blue-bright)); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: title-shimmer 8s linear infinite; }
+      @keyframes title-shimmer { to { background-position: 200% center; } }
+      .intro { max-width: 690px; margin: 1.8rem 0 0; color: #c0d1dd; font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.7; }
+      .article-meta { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
+      .meta-item { padding: .47rem .65rem; border: 1px solid var(--line); color: var(--blue-bright); background: rgba(73,183,255,.045); font-family: var(--font-mono); font-size: .64rem; letter-spacing: .045em; }
+      .article-layout { display: grid; grid-template-columns: minmax(0, 900px); justify-content: center; padding: clamp(3.5rem, 7vw, 6.25rem) 0 7rem; }
+      .article-body { max-width: 900px; }
+      .article-body > *:first-child { margin-top: 0; }
+      .article-body h2 { margin: 4.5rem 0 1.25rem; color: var(--ink); font-size: clamp(2rem, 4vw, 3rem); line-height: 1; letter-spacing: -.06em; }
+      .article-body h2::before { display: block; margin-bottom: .78rem; color: var(--blue); content: "//"; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; }
+      .article-body h3 { margin: 2rem 0 .7rem; color: var(--blue-bright); font-size: 1.2rem; letter-spacing: -.03em; }
+      .article-body p { margin: 0 0 1.25rem; color: var(--muted); font-size: 1.04rem; line-height: 1.83; }
+      .article-body strong { color: #d3e7f5; font-weight: 600; }
+      .article-body a { color: var(--blue-bright); text-decoration: underline; text-decoration-color: rgba(131,212,255,.38); text-underline-offset: .18em; }
+      .article-body a:hover { color: var(--purple-bright); }
+      .article-body blockquote { margin: 2rem 0; padding: 1.25rem 1.35rem; border-left: 2px solid var(--purple); color: var(--blue-bright); background: linear-gradient(90deg, rgba(104,71,166,.17), rgba(73,183,255,.025)); font-size: 1.22rem; font-weight: 500; line-height: 1.48; }
+      .article-image { margin: 2.5rem 0 3rem; border: 1px solid rgba(73,183,255,.29); background: var(--surface); box-shadow: 0 0 38px rgba(64,116,220,.13); transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+      .article-image:hover { border-color: rgba(168,118,255,.57); box-shadow: 0 15px 46px rgba(70,83,200,.22); transform: translateY(-3px); }
+      .article-image img { width: 100%; height: auto; }
+      .article-image .expand-image { position: relative; display: block; color: inherit; text-decoration: none; }
+      .article-image .expand-image::after { position: absolute; right: .85rem; bottom: .85rem; padding: .44rem .55rem; border: 1px solid rgba(131,212,255,.47); color: var(--blue-bright); content: "OPEN FULL SIZE ↗"; background: rgba(5,9,13,.8); font-family: var(--font-mono); font-size: .58rem; letter-spacing: .07em; opacity: 0; transform: translateY(5px); transition: opacity .18s ease, transform .18s ease; }
+      .article-image .expand-image:hover::after, .article-image .expand-image:focus-visible::after { opacity: 1; transform: translateY(0); }
+      .article-image figcaption { padding: .75rem 1rem; border-top: 1px solid var(--line); color: var(--dim); font-family: var(--font-mono); font-size: .61rem; letter-spacing: .06em; text-transform: uppercase; }
+      .article-image--proof { max-width: 635px; }
+      .callout { margin: 2rem 0; padding: 1.4rem 1.5rem; border: 1px solid rgba(168,118,255,.36); background: linear-gradient(135deg, rgba(44,29,91,.46), rgba(10,31,46,.62)); }
+      .callout-label { display: block; margin-bottom: .72rem; color: var(--purple-bright); font-family: var(--font-mono); font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; }
+      .callout p { margin: 0; color: #c4d9e7; }
+      .timeline { position: relative; display: grid; gap: 0; margin: 2rem 0 2.5rem; padding-left: 2rem; }
+      .timeline::before { position: absolute; top: 1.4rem; bottom: 1.4rem; left: .5rem; width: 1px; content: ""; background: linear-gradient(var(--blue), var(--purple), rgba(168,118,255,.08)); box-shadow: 0 0 10px rgba(73,183,255,.5); }
+      .timeline-item { position: relative; display: grid; grid-template-columns: 125px 1fr; gap: 1rem; padding: 1.05rem 1.2rem; border: 1px solid var(--line); border-bottom: 0; background: linear-gradient(100deg, rgba(11,38,53,.55), rgba(5,14,20,.33)); transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+      .timeline-item:hover { z-index: 1; border-color: rgba(168,118,255,.55); box-shadow: 0 10px 28px rgba(68,74,196,.16); transform: translateX(5px); }
+      .timeline-item::before { position: absolute; top: 1.35rem; left: -1.82rem; width: .75rem; height: .75rem; border: 2px solid var(--blue-bright); border-radius: 50%; content: ""; background: var(--night); box-shadow: 0 0 13px rgba(73,183,255,.72); transition: background .25s ease, box-shadow .25s ease, transform .25s ease; }
+      .timeline-item:hover::before { background: var(--blue-bright); box-shadow: 0 0 22px var(--purple-bright); transform: scale(1.24); }
+      .timeline-item:last-child { border-bottom: 1px solid var(--line); }
+      .timeline-item b { color: var(--blue); font-family: var(--font-mono); font-size: .68rem; font-weight: 500; line-height: 1.6; }
+      .timeline-item p { margin: 0; font-size: .9rem; line-height: 1.65; }
+      .toolkit { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; margin: 1.8rem 0; }
+      .tool { min-height: 150px; padding: 1.15rem; border: 1px solid var(--line); background: linear-gradient(145deg, rgba(17,47,65,.46), rgba(4,11,16,.25)); transition: border-color .25s ease, background .25s ease, box-shadow .25s ease, transform .25s ease; }
+      .tool:hover { border-color: rgba(168,118,255,.52); background: linear-gradient(145deg, rgba(39,94,132,.35), rgba(57,34,98,.24)); box-shadow: 0 9px 28px rgba(86,70,205,.16); transform: translateY(-4px); }
+      .tool span { display: block; color: var(--blue); font-family: var(--font-mono); font-size: .61rem; letter-spacing: .09em; }
+      .tool h3 { margin: 1.8rem 0 .45rem; color: var(--blue-bright); font-size: 1.12rem; }
+      .tool p { margin: 0; font-size: .83rem; line-height: 1.65; }
+      .resources { display: grid; gap: .75rem; margin: 1.8rem 0 0; padding: 0; list-style: none; }
+      .resources li { padding: 1rem 1.1rem; border: 1px solid var(--line); color: var(--muted); background: rgba(5,14,20,.33); font-size: .97rem; line-height: 1.65; }
+      .resources strong { color: var(--blue-bright); }
+      .article-end { margin-top: 4.5rem; padding: 2rem; border: 1px solid rgba(73,183,255,.3); background: linear-gradient(135deg, rgba(15,57,82,.52), rgba(4,9,13,.83)); }
+      .article-end p:last-child { margin-bottom: 0; }
+      .next-step { margin-top: 1rem; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid rgba(168,118,255,.4); background: linear-gradient(135deg, rgba(43,28,88,.56), rgba(9,29,42,.82)); }
+      .next-step p { margin: 0; color: var(--purple-bright); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .11em; text-transform: uppercase; }
+      .next-step h2 { margin: .65rem 0 1.5rem; font-size: clamp(1.8rem, 4vw, 2.8rem); }
+      .next-step h2::before { display: none; }
+      .next-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+      .button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: .75rem 1rem; border: 1px solid var(--blue); color: #061119; background: linear-gradient(100deg, var(--blue), var(--purple-bright)); font-family: var(--font-mono); font-size: .69rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; transition: transform .2s ease, box-shadow .2s ease; }
+      .button:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(128,91,255,.32); }
+      .button--ghost { color: var(--blue-bright); background: rgba(73,183,255,.035); }
+      footer { padding: 1.75rem 0; border-top: 1px solid var(--line); }
+      .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--dim); font-family: var(--font-mono); font-size: .61rem; letter-spacing: .07em; text-transform: uppercase; }
+      .footer-row span:last-child { color: var(--blue); }
+      @media (max-width: 880px) { .article-layout { grid-template-columns: minmax(0, 760px); } }
+      @media (max-width: 650px) {
+        .shell { width: min(100% - 2rem, 1160px); }
+        .nav { min-height: 64px; }
+        .nav-toggle { display: block; }
+        .nav-links { position: absolute; top: 64px; right: 1rem; left: 1rem; display: none; flex-direction: column; align-items: stretch; gap: 0; border: 1px solid var(--line); background: #07121a; box-shadow: 0 18px 32px rgba(0,0,0,.28); }
+        .nav-links.is-open { display: flex; }
+        .nav-links a { padding: 1rem; border-bottom: 1px solid var(--line); }
+        .nav-links a:last-child { border-bottom: 0; }
+        .reading-progress { top: 63px; }
+        .article-hero { padding-top: 3.8rem; }
+        .article-body h2 { margin-top: 3.35rem; }
+        .timeline-item { grid-template-columns: 1fr; gap: .35rem; }
+        .footer-row { align-items: flex-start; flex-direction: column; }
+      }
+      @media (max-width: 480px) { .shell { width: min(100% - 1.5rem, 1160px); } h1 { font-size: clamp(3.05rem, 17vw, 4.45rem); } .intro { font-size: 1rem; } .article-body p { font-size: .96rem; } .article-end, .callout { padding: 1.25rem; } .toolkit { grid-template-columns: 1fr; } .timeline { padding-left: 1.55rem; } .timeline-item { padding: 1rem; } .timeline-item::before { left: -1.36rem; } }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    </style>
+  </head>
+  <body>
+    <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+    <header class="site-header" id="top">
+      <nav class="nav shell" aria-label="Primary navigation">
+        <a class="brand" href="index.html" aria-label="Ahmet Tanis home"><b class="brand-mark">AT</b> <span>0xNX</span>/portfolio</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">[ menu ]</button>
+        <div class="nav-links" id="site-menu">
+          <a href="index.html#about">About</a>
+          <a href="index.html#skills">Skills</a>
+          <a href="index.html#training">Training</a>
+          <a href="#writeup">Write-up</a>
+          <a href="index.html#contact">Contact</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="writeup">
+      <section class="article-hero">
+        <div class="shell">
+          <a class="back-link" href="index.html#writeups"><span>←</span> Back to portfolio</a>
+          <p class="article-label">CPTS write-up · September 2026</p>
+          <h1>How I Passed<br /><span class="gradient">CPTS at 16.</span></h1>
+          <p class="intro">In this article, I’m sharing my experience preparing for and passing <a href="https://academy.hackthebox.com/preview/certifications/htb-certified-penetration-testing-specialist" target="_blank" rel="noreferrer">CPTS (Certified Penetration Testing Specialist)</a> at 16 years old.</p>
+          <div class="article-meta"><span class="meta-item">PUBLISHED · 22 SEPT 2026</span><span class="meta-item">12 MIN READ</span><span class="meta-item">31 WEEKS OF STUDY</span><span class="meta-item">FIRST ATTEMPT</span><span class="meta-item">14/14 FLAGS</span><span class="meta-item">PASSED</span></div>
+        </div>
+      </section>
+
+      <div class="article-layout shell">
+        <article class="article-body">
+          <figure class="article-image">
+            <a class="expand-image" href="cert.png" target="_blank" rel="noreferrer" aria-label="Open the CPTS certification image at full size"><img src="cert.png" alt="CPTS certification image" /></a>
+            <figcaption>Hack The Box CPTS certification</figcaption>
+          </figure>
+
+          <section id="overview">
+            <h2>Overview</h2>
+            <p>I passed CPTS in September 2026.</p>
+            <p>The short version: 31 weeks of studying, first attempt, 14/14 flags captured, report submitted, and a pass.</p>
+          </section>
+
+          <section id="background">
+            <h2>My Background</h2>
+            <p>Before starting CPTS, I was in my first year as an IT student with relatively little formal IT knowledge. I had already been active on TryHackMe, which gave me my first real exposure to offensive security.</p>
+            <p>Beyond that, I was self-taught, learning through Hack The Box’s free-tier machines, CTFs, and a lot of reading and experimentation. I had no prior certification—CPTS was my first real penetration testing certification.</p>
+          </section>
+
+          <section id="preparation">
+            <h2>My CPTS Preparation</h2>
+            <p>My preparation took approximately <strong>31 weeks</strong>, although I had around six weeks of vacation during that period when my schedule was different. On a normal day, I studied around <strong>two to three hours</strong>, although this varied.</p>
+            <p>I followed the HTB Academy material in order rather than jumping randomly between topics. That was important because the material gradually builds your understanding. Some areas were significantly harder for me than others.</p>
+            <p>The two areas that stood out were <strong>Password Attacks</strong> and <strong>Active Directory Enumeration &amp; Attacks</strong>. The reason they were difficult was simple: I hadn’t done this type of Windows and Active Directory attack work before. I was learning completely new concepts. But those were also some of the areas where I learned the most.</p>
+          </section>
+
+          <section id="important-areas">
+            <h2>The Areas I Found Most Important</h2>
+            <p>If I had to highlight the areas that mattered most during my preparation, I’d focus on <strong>Password Attacks, Active Directory, Web Applications, and Privilege Escalation</strong>.</p>
+            <h3>Password Attacks</h3>
+            <p>I learned how credentials can be discovered, validated, reused, and abused. More importantly, I learned how I could discover and extract credentials, validate them, and reuse them in different places.</p>
+            <h3>Active Directory Enumeration &amp; Attacks</h3>
+            <p>This was one of the hardest areas for me, but also one of the most valuable. Understanding the relationships between users, groups, computers, permissions, and sessions completely changed how I approached internal networks.</p>
+            <h3>Web Applications</h3>
+            <p>I learned to focus on understanding how an application works rather than blindly throwing payloads at it. Understanding its functionality, inputs, authentication, and behaviour is often more valuable than simply knowing a collection of payloads.</p>
+            <h3>Privilege Escalation</h3>
+            <p>After gaining a foothold, I learned to systematically enumerate the system for permissions, credentials, processes, configurations, and other potential paths to additional access.</p>
+          </section>
+
+          <section id="repeat">
+            <h2>Repeat the Hard Material</h2>
+            <p>One thing I would strongly recommend is repeating difficult material. If you finish a module and immediately forget most of it, moving on just because the module is marked complete doesn’t necessarily help.</p>
+            <p>One module I particularly recommend practising repeatedly is <strong>Attacking Enterprise Networks (AEN)</strong>.</p>
+            <p>For preparation, I would take it a step further and do it without relying on the questions or explanations. Start the environment and approach it as if you’ve been given a real engagement. You don’t know what the intended attack path is, which machine matters, or which credential is important. You need to figure that out yourself.</p>
+            <p>That forces you to bring everything together instead of practising individual techniques in isolation, and for me it was some of the best preparation for the exam.</p>
+          </section>
+
+          <section id="failure">
+            <h2>Failure Was Part of the Training</h2>
+            <p>Failure became one of the most valuable parts of my preparation. Whenever I got stuck, I initially wondered: “If I can’t solve this, how am I going to pass the exam?”</p>
+            <p>Eventually, I started treating failure as feedback. If I missed something during enumeration, misunderstood a technology, or overlooked an attack path, I had found something to improve. When stuck, I usually gave myself around an hour to work through the problem before looking for a small hint. I tried to avoid reading complete walkthroughs unless I was completely out of ideas.</p>
+            <p>The goal isn’t to never need help. It’s to understand <strong>what you missed</strong> when you do.</p>
+          </section>
+
+          <section id="methodology">
+            <h2>Build Your Own Methodology</h2>
+            <p>One of the most important things I did during preparation was build my own methodology. I didn’t want a rigid sequence of commands. I wanted a system that made it harder to forget important steps under pressure.</p>
+            <p>I used a note structure inspired by <a href="https://www.brunorochamoura.com/posts/cpts-tips/tree_hu_2e59f3143a5b61f7.png" target="_blank" rel="noreferrer">BrunoRochaMoura</a> and adapted it to my own workflow. I personally used <strong>Obsidian</strong>, although the tool itself doesn’t really matter.</p>
+            <p>I also kept a command log and recorded useful commands and their output as I went. Build something that works for <strong>you</strong>. The best methodology is the one you can actually use under pressure.</p>
+          </section>
+
+          <section id="tools">
+            <h2>Tools I Found Particularly Useful</h2>
+            <p>I kept my toolkit fairly practical.</p>
+            <div class="toolkit">
+              <article class="tool"><span>RECON // 01</span><h3>Nmap</h3><p>Fundamental for enumeration and understanding the exposed environment.</p></article>
+              <article class="tool"><span>ACTIVE DIRECTORY // 02</span><h3>NetExec &amp; Impacket</h3><p>Particularly useful in Windows and Active Directory environments.</p></article>
+              <article class="tool"><span>ATTACK PATHS // 03</span><h3>BloodHound</h3><p>Helped me understand relationships between users, groups, computers, permissions, and sessions.</p></article>
+              <article class="tool"><span>PIVOTING // 04</span><h3>Ligolo-ng</h3><p>Made pivoting into internal networks much easier once I became comfortable with it.</p></article>
+              <article class="tool"><span>ACCESS &amp; ESCALATION // 05</span><h3>Practical tools</h3><p>Evil-WinRM, xfreerdp, WinPEAS, and LaZagne, depending on the situation.</p></article>
+              <article class="tool"><span>MAIN LESSON // 06</span><h3>Purpose first</h3><p>Learn tools by purpose, not just by memorising commands.</p></article>
+            </div>
+          </section>
+
+          <section id="think-dumber">
+            <h2>The “Think Dumber” Lesson</h2>
+            <p>One piece of advice I received from the community was:</p>
+            <blockquote>Think dumber.</blockquote>
+            <p>At first, that sounds strange. What it really means is <strong>don’t reject an attack path simply because it looks too obvious</strong>. Imagine you discover a web form that appears vulnerable to SQL injection. You might think:</p>
+            <blockquote>“Nah, it can’t possibly be this simple.”</blockquote>
+            <p>So you move on.</p>
+            <p>That can be a mistake. If something looks interesting, test it. Don’t decide beforehand what the intended attack path “should” be. Let the evidence tell you. This mindset became particularly important for me during the assessment. Sometimes the thing I initially dismissed was actually worth investigating.</p>
+          </section>
+
+          <section id="enumerate">
+            <h2>When You’re Stuck, Enumerate Again</h2>
+            <p>One of the biggest lessons I learned is that getting stuck often means you need <strong>more information</strong>, not a more complicated exploit. If I had exhausted my initial ideas, I would go back to enumeration and ask myself whether I had actually checked everything. This becomes especially important with lateral movement. You might compromise one machine and immediately focus on it. But what if another machine contains the information you need? What if a credential you discovered works somewhere else? What if you never properly enumerated that system?</p>
+            <p>You can create your own dead end by failing to collect information from the rest of the environment. When I was stuck during the exam, going back to the basics was often more useful than trying something more complicated.</p>
+          </section>
+
+          <section id="exam">
+            <h2>The Exam</h2>
+            <p>When the assessment started, I received the rules and scope of the engagement and approached the environment as a black-box penetration test. You can’t assume:</p>
+            <blockquote>“There must be a clever exploit here.”</blockquote>
+            <p>Instead, you need to approach the environment methodically. Enumerate, record information, form hypotheses, test them, document what works, document what doesn’t, and revisit your assumptions when something isn’t making sense. I had already built my methodology during preparation, so during the assessment I relied heavily on my checklists. That helped me keep track of what I had done and, just as importantly, what I <strong>hadn’t</strong> done.</p>
+          </section>
+
+          <section id="timeline">
+            <h2>My Exam Timeline</h2>
+            <p>My experience took 10 days, and it was definitely not a situation where everything worked immediately.</p>
+            <div class="timeline" aria-label="CPTS assessment timeline">
+              <div class="timeline-item"><b>DAY 1</b><p>I spent essentially the entire day enumerating and found nothing useful. Everything seemed to be a dead end. I was disappointed. After spending so much time preparing, having an entire day with no meaningful progress was stressful. But looking back, that day taught me something important: <strong>no progress does not necessarily mean you’re doing badly.</strong></p></div>
+              <div class="timeline-item"><b>DAY 2<br />FLAGS 1–3</b><p>Half of the day went by with very little progress. At this point, I started feeling empty. I had already tried many of the ideas I had and started thinking: “Am I really going to spend another few days getting nowhere?” Eventually, I got my first significant breakthrough. That was an enormous relief. After that, I was able to make more progress.</p></div>
+              <div class="timeline-item"><b>DAY 3<br />FLAGS 4–5</b><p>I continued progressing through the environment, and more objectives started falling into place.</p></div>
+              <div class="timeline-item"><b>DAY 4<br />FLAGS 6–7</b><p>I spent a large amount of time on one objective. The breakthrough came from deep enumeration. I also made additional progress afterward. Once again, enumeration was the difference.</p></div>
+              <div class="timeline-item"><b>DAYS 5–6<br />FLAGS 8–9</b><p>Another objective gave me a hard time. It was frustrating, but again, the answer came from continuing to investigate the environment rather than simply trying increasingly complicated techniques.</p></div>
+              <div class="timeline-item"><b>DAY 7<br />FLAGS 10–12</b><p>This was a major relief. I made significant progress and reached the point where I could properly start focusing on the report.</p></div>
+              <div class="timeline-item"><b>DAYS 8–9</b><p>I spent these days working on the report. Because I had already been documenting my reproduction steps, evidence, and attack path during the assessment, I wasn’t starting from zero. A lot of the technical content was already there.</p></div>
+              <div class="timeline-item"><b>DAY 10<br />FLAGS 13–14</b><p>After finishing the main reporting work, I decided to go back and attempt additional optional objectives. I treated them as an extra challenge, and they were actually a lot of fun.</p></div>
+            </div>
+            <p>The day after I submitted the report, I received the confirmation by email that I had passed.</p>
+            <figure class="article-image article-image--proof">
+              <img src="proud.png" alt="Email confirmation showing that the CPTS assessment was passed" />
+              <figcaption>Confirmation received after submitting the report</figcaption>
+            </figure>
+          </section>
+
+          <section id="schedule">
+            <h2>My Schedule</h2>
+            <p>During the assessment, I was spending approximately <strong>6–8 hours per day</strong> working. I generally started around 8 AM and worked until around 7 PM, with breaks throughout the day, and made sure to get enough sleep.</p>
+            <p>There is a temptation during a long assessment to think: “If I just work longer, I’ll solve it.” Sometimes the opposite happens. When you’re tired, your ability to notice simple things decreases. Take breaks. Eat properly. Sleep.</p>
+            <p>Come back with a fresh perspective. A rested brain is much more useful than another exhausted hour of staring at the same service.</p>
+          </section>
+
+          <section id="evidence">
+            <h2>Evidence Collection</h2>
+            <p>One of the best decisions I made was collecting evidence while I was testing. I used Flameshot for screenshots and kept a command log containing successful command outputs. If I discovered something important, I documented it immediately.</p>
+            <p>For GUI-based exploitation, I captured screenshots. For command-line exploitation, I kept the relevant output.</p>
+            <div class="callout"><span class="callout-label">Advice</span><p>This avoided one of the worst possible situations: finishing the entire penetration test and then realising you need to reproduce everything just to collect evidence. Don’t do that. <strong>Collect evidence as you go.</strong></p></div>
+          </section>
+
+          <section id="report">
+            <h2>How I Wrote the Report</h2>
+            <p>I used <strong>SysReptor</strong> to write the report. I used <a href="https://docs.sysreptor.com/assets/reports/HTB-CPTS-Report.pdf" target="_blank" rel="noreferrer">this template</a>.</p>
+            <p>I found it very easy to work with, and because I had documented the technical work during the assessment, writing the report was much easier.</p>
+            <p>I didn’t wait until the end to figure out how I had exploited everything. I wrote the attack path and reproduction steps as I went. That meant when the technical testing was finished, much of the report was already written.</p>
+          </section>
+
+          <section id="ai">
+            <h2>Using AI for the Report</h2>
+            <p>I also used ChatGPT while writing the report, mainly for <strong>grammar, wording, and presentation</strong>.</p>
+            <p>The technical work was still mine. I performed the testing, discovered the vulnerabilities, and collected the evidence. AI simply helped me communicate the results more clearly.</p>
+          </section>
+
+          <section id="advice">
+            <h2>My Advice for CPTS Preparation</h2>
+            <p>Don’t try to speedrun the Academy path. Take the time to understand what you’re doing and make sure you can apply the techniques yourself. Get comfortable with being stuck. When something isn’t working, go back to your notes, check your enumeration, question your assumptions, and look for what you might have missed.</p>
+            <div class="callout"><span class="callout-label">The main point</span><p>Most importantly, <strong>build your methodology before the exam, not during it.</strong></p></div>
+          </section>
+
+          <section id="resources">
+            <h2>Resources</h2>
+            <ul class="resources">
+              <li><strong>HTB CPTS Track:</strong> A machine track on HTB aligned specifically with the CPTS curriculum. I think it’s useful to add alongside the Academy material because every machine has a purpose, and you can use it to practise applying what you’ve learned.</li>
+              <li><strong>IppSec CPTS Preparation Playlist:</strong> An optional resource if you want additional preparation and want to see how an experienced pentester approaches machines.</li>
+              <li><strong>HTB ProLabs:</strong> If you want more multi-machine environments, ProLabs can be useful practice. I recommend looking at environments such as Dante or Zephyr if they fit your budget.</li>
+            </ul>
+          </section>
+
+          <section id="curiosity">
+            <h2>Curiosity &amp; Obsession</h2>
+            <p>When I started learning cybersecurity, I had almost no IT knowledge (literally!).</p>
+            <p>I didn’t understand Linux. I didn’t understand networking. I didn’t understand Active Directory. I certainly didn’t understand penetration testing. I just had curiosity.</p>
+            <p>That curiosity eventually led me from learning Python to discovering cybersecurity, learning Linux and networking, completing my first penetration-testing training, and eventually preparing for and passing CPTS.</p>
+            <p>The biggest thing I learned throughout that journey is that progress isn’t always obvious. Sometimes you’ll spend an entire day enumerating and find nothing. Sometimes you’ll fail a lab. Sometimes you’ll need a hint. Sometimes you’ll spend hours going in the wrong direction.</p>
+            <p>That’s normal.</p>
+            <p>The important part is what you do afterward. Every failure can teach you something. Every dead end can improve your methodology. Every mistake can become something you know not to repeat. A couple of years ago, I looked at certifications like CPTS and thought they were impossibly far away.</p>
+            <p>Now I’ve passed one.</p>
+            <p>Not because I started with exceptional knowledge. I started because I was curious, and I kept going.</p>
+          </section>
+
+          <section class="article-end" id="final-thoughts">
+            <h2>Final Thoughts</h2>
+            <p>I’m incredibly happy to have obtained this certification at just 16 years old, and there’s still much more to come.</p>
+            <p>CPTS taught me far more than individual tools and techniques. It taught me how to approach unfamiliar environments, build a methodology, enumerate effectively, and keep going when I had no idea what to try next. Coming from a first-year IT student with relatively little formal IT knowledge, I’m incredibly happy with what I achieved. This is just the beginning.</p>
+          </section>
+          <section class="next-step" aria-label="Continue exploring">
+            <p>Next objective</p>
+            <h2>Keep exploring.</h2>
+            <div class="next-actions">
+              <a class="button" href="index.html">Back to portfolio <span>↗</span></a>
+              <a class="button button--ghost" href="index.html#contact">Establish connection <span>↗</span></a>
+            </div>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-row shell"><span>© <span id="year"></span> Ahmet Tanis</span><span>Built for the next objective.</span></div>
+    </footer>
+
+    <script>
+      const navToggle = document.querySelector('.nav-toggle');
+      const navLinks = document.querySelector('.nav-links');
+      const progressBar = document.querySelector('#reading-progress-bar');
+      document.querySelector('#year').textContent = new Date().getFullYear();
+      const updateReadingProgress = () => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollable > 0 ? Math.min((window.scrollY / scrollable) * 100, 100) : 0;
+        progressBar.style.width = `${progress}%`;
+      };
+      window.addEventListener('scroll', updateReadingProgress, { passive: true });
+      window.addEventListener('resize', updateReadingProgress);
+      updateReadingProgress();
+      navToggle.addEventListener('click', () => {
+        const open = navLinks.classList.toggle('is-open');
+        navToggle.setAttribute('aria-expanded', open);
+      });
+      navLinks.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+        navLinks.classList.remove('is-open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }));
+    </script>
+  </body>
+</html>
