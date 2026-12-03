@@ -1,0 +1,42 @@
+name: Refresh public HTB stats
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch public machine progress
+        run: |
+          curl --fail --silent --show-error --location \
+            "https://labs.hackthebox.com/api/v4/profile/progress/machines/2149586" \
+            --output /tmp/htb-machines.json
+          jq --arg updated_at "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
+            '{
+              updatedAt: $updated_at,
+              profile: {name: "0xNX"},
+              machines: {
+                solved: .profile.machine_owns.solved,
+                total: .profile.machine_owns.total,
+                difficulties: [.profile.machine_difficulties[] | {name: .name, owned: .owned_machines}]
+              }
+            }' /tmp/htb-machines.json > htb-stats.json
+
+      - name: Commit refreshed stats when changed
+        run: |
+          if git diff --quiet -- htb-stats.json; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add htb-stats.json
+          git commit -m "chore: refresh public HTB stats"
+          git push
