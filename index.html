@@ -223,7 +223,7 @@
       .attack-stage b { display: block; margin-top: 1.75rem; color: var(--ink); font-size: 0.9rem; font-weight: 500; letter-spacing: -0.025em; }
       .attack-stage small { display: block; margin-top: 0.28rem; color: #a8c8dc; font-family: var(--font-mono); font-size: 0.59rem; text-shadow: 0 0 8px rgba(104, 196, 255, 0.5), 0 0 14px rgba(168, 118, 255, 0.2); }
 
-      .lab-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+      .lab-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
       .lab-card { position: relative; min-height: 235px; padding: 1.35rem; border: 1px solid var(--line); overflow: hidden; background: linear-gradient(145deg, rgba(17, 47, 65, 0.46), rgba(4, 11, 16, 0.15)); transition: border-color 0.24s ease, box-shadow 0.24s ease, transform 0.24s ease; }
       .lab-card::before { position: absolute; right: -1.3rem; bottom: -3.65rem; color: rgba(73, 183, 255, 0.07); content: attr(data-index); font-family: var(--font-display); font-size: 9rem; font-weight: 700; letter-spacing: -0.14em; }
       .lab-card::after { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; content: ""; background: linear-gradient(90deg, var(--blue), var(--purple)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease; }
@@ -234,6 +234,30 @@
       .lab-card p { position: relative; margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.6; }
       .lab-stat { position: relative; display: block; margin-top: 1rem; color: var(--blue-bright); font-family: var(--font-mono); font-size: 1.2rem; font-weight: 500; letter-spacing: -0.05em; text-shadow: 0 0 15px rgba(73, 183, 255, 0.26); }
       .lab-stat em { margin-left: 0.22rem; color: var(--purple-bright); font-size: 0.58rem; font-style: normal; letter-spacing: 0.03em; }
+      .lab-card--htb { min-height: 338px; border-color: rgba(73, 183, 255, 0.38); background: linear-gradient(145deg, rgba(20, 72, 101, 0.6), rgba(11, 18, 35, 0.45)); }
+      .lab-card--htb::before { color: rgba(131, 212, 255, 0.08); content: "HTB"; font-size: 5.7rem; letter-spacing: -.1em; }
+      .lab-card--htb:hover { border-color: var(--blue-bright); }
+      .htb-live-link { position: absolute; inset: 0; z-index: 1; }
+      .htb-live-label { display: flex !important; align-items: center; gap: .45rem; color: var(--blue-bright) !important; }
+      .htb-live-label::before { width: .43rem; height: .43rem; border-radius: 50%; content: ""; background: var(--blue); box-shadow: 0 0 11px var(--blue); animation: pulse 2s ease infinite; }
+      .htb-rankline { color: var(--muted) !important; font-family: var(--font-mono); font-size: .68rem !important; }
+      .htb-rankline b { color: var(--blue-bright); font-weight: 500; }
+      .htb-stats { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: .55rem; margin-top: 1rem; pointer-events: none; }
+      .htb-stat { min-width: 0; padding: .6rem .65rem; border: 1px solid rgba(131, 212, 255, .16); background: rgba(3, 13, 21, .3); }
+      .htb-stat b { display: block; overflow: hidden; color: var(--blue-bright); font-family: var(--font-mono); font-size: 1.08rem; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+      .htb-stat small, .htb-sync { display: block; margin-top: .2rem; color: var(--muted); font-family: var(--font-mono); font-size: .54rem; letter-spacing: .06em; text-transform: uppercase; }
+      .htb-sync { position: relative; z-index: 2; margin-top: .72rem; color: var(--purple-bright); pointer-events: none; }
+      .lab-card--thm { min-height: 338px; border-color: rgba(168, 118, 255, .42); background: linear-gradient(145deg, rgba(62, 33, 99, .62), rgba(11, 18, 35, .45)); }
+      .lab-card--thm::before { color: rgba(212, 189, 255, .08); content: "THM"; font-size: 5.7rem; letter-spacing: -.1em; }
+      .lab-card--thm:hover { border-color: var(--purple-bright); }
+      .thm-profile-link { position: absolute; inset: 0; z-index: 1; }
+      .thm-profile-label { display: flex !important; align-items: center; gap: .45rem; color: var(--purple-bright) !important; }
+      .thm-profile-label::before { width: .43rem; height: .43rem; border-radius: 50%; content: ""; background: var(--purple); box-shadow: 0 0 11px var(--purple); }
+      .thm-stats { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, 1fr); gap: .55rem; margin-top: 1rem; pointer-events: none; }
+      .thm-stat { min-width: 0; padding: .6rem .65rem; border: 1px solid rgba(212, 189, 255, .17); background: rgba(23, 12, 39, .31); }
+      .thm-stat b { display: block; overflow: hidden; color: var(--purple-bright); font-family: var(--font-mono); font-size: 1.08rem; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+      .thm-stat small, .thm-sync { display: block; margin-top: .2rem; color: var(--muted); font-family: var(--font-mono); font-size: .54rem; letter-spacing: .06em; text-transform: uppercase; }
+      .thm-sync { position: relative; z-index: 2; margin-top: .72rem; color: var(--purple-bright); pointer-events: none; }
 
       .path-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1rem; }
       .path-card { padding: 2.25rem; border: 1px solid var(--line); background: rgba(5, 14, 20, 0.42); }
@@ -275,6 +299,16 @@
       .empty-terminal p { position: relative; max-width: 510px; margin: 0; color: var(--muted); line-height: 1.7; }
       .empty-terminal .status { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.9rem; color: var(--blue-bright); font-family: var(--font-mono); font-size: 0.69rem; }
       .empty-terminal .status::before { width: 0.45rem; height: 0.45rem; content: ""; background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+      .writeup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+      .writeup-card { position: relative; display: flex; min-height: 330px; flex-direction: column; align-items: flex-start; padding: clamp(1.6rem, 4vw, 2.4rem); border: 1px solid rgba(73, 183, 255, 0.28); overflow: hidden; background: linear-gradient(135deg, rgba(15, 57, 82, 0.5), rgba(4, 9, 13, 0.82)); transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+      .writeup-card::after { position: absolute; right: -0.5rem; bottom: -2.4rem; color: rgba(73, 183, 255, 0.055); content: attr(data-mark); font-family: var(--font-mono); font-size: 8rem; font-weight: 700; }
+      .writeup-card:hover { border-color: rgba(168, 118, 255, 0.58); box-shadow: 0 14px 36px rgba(80, 66, 207, 0.2); transform: translateY(-4px); }
+      .writeup-card--enigma { border-color: rgba(168, 118, 255, 0.35); background: linear-gradient(135deg, rgba(45, 28, 89, 0.56), rgba(4, 15, 22, 0.83)); }
+      .writeup-kicker { position: relative; color: var(--blue); font-family: var(--font-mono); font-size: .67rem; letter-spacing: .1em; }
+      .writeup-card h3 { position: relative; max-width: 430px; margin: 2rem 0 .8rem; font-size: clamp(1.7rem, 3vw, 2.7rem); line-height: 1.02; letter-spacing: -.06em; }
+      .writeup-card p { position: relative; max-width: 460px; margin: 0; color: var(--muted); line-height: 1.65; }
+      .writeup-card .meta-row { position: relative; margin-top: 1.35rem; }
+      .writeup-card .button { position: relative; margin-top: auto; }
 
       .contact-wrap { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 3rem; align-items: end; }
       .contact-intro { max-width: 400px; color: var(--muted); font-size: 1.05rem; line-height: 1.75; }
@@ -317,7 +351,8 @@
         h1 { font-size: clamp(3.65rem, 19vw, 6rem); }
         .section { padding: 5.25rem 0; }
         .section-head { align-items: start; flex-direction: column; gap: 0.7rem; margin-bottom: 2rem; }
-        .lab-grid, .capability-grid, .contact-links { grid-template-columns: 1fr; }
+        .lab-grid, .capability-grid, .contact-links, .writeup-grid { grid-template-columns: 1fr; }
+        .htb-stats { grid-template-columns: repeat(2, 1fr); }
         .mission-item { align-items: flex-start; flex-direction: column; gap: 0.35rem; min-height: 0; padding: 1rem; }
         .mission-item small { text-align: left; }
         .achievement-rail { grid-template-columns: 1fr; }
@@ -523,10 +558,10 @@
         <div class="shell">
           <div class="section-head"><div><p class="eyebrow">04 · hands-on terrain</p><h2 id="labs-title">Where I train.</h2></div><span class="section-number">/ LABS</span></div>
           <div class="lab-grid">
-            <article class="lab-card" data-index="01"><span>01 / PLATFORM</span><h3>Hack The Box</h3><p>Practical machines and guided pathways for building an offensive mindset.</p><strong class="lab-stat">20 <em>MACHINES COMPLETED</em></strong></article>
-            <article class="lab-card" data-index="02"><span>02 / SYSTEMS</span><h3>VulnHub</h3><p>Independent vulnerable-machine practice from reconnaissance through root.</p></article>
-            <article class="lab-card" data-index="03"><span>03 / DOMAIN</span><h3>Active Directory</h3><p>Learning to map relationships, find weak paths, and move intentionally.</p></article>
-            <article class="lab-card" data-index="04"><span>04 / NETWORK</span><h3>Security Labs</h3><p>Working with Linux, Windows, services, protocols, and misconfigurations.</p></article>
+            <article class="lab-card lab-card--htb" data-index="01" aria-label="Live Hack The Box progress"><a class="htb-live-link" href="https://app.hackthebox.com/public/users/2149586" target="_blank" rel="noreferrer" aria-label="Open 0xNX public Hack The Box profile"></a><span class="htb-live-label">▚ HACK THE BOX <em>#NL</em></span><h3>0xNX</h3><p class="htb-rankline"><b>◆ Master</b> · Season 12 Bronze Tier</p><div class="htb-stats" aria-live="polite"><div class="htb-stat"><b>Master</b><small>HTB Rank</small></div><div class="htb-stat"><b>65</b><small>Level</small></div><div class="htb-stat"><b id="htb-machines">31</b><small>Machines</small></div><div class="htb-stat"><b>#997</b><small>Overall HTB Rank</small></div><div class="htb-stat"><b>#3913</b><small>S12 Rank</small></div><div class="htb-stat"><b>105</b><small>S12 Pts</small></div><div class="htb-stat"><b>2/18</b><small>S12 User/System</small></div><div class="htb-stat"><b>18 / 11</b><small>Easy / Medium</small></div></div><small class="htb-sync" id="htb-sync">PUBLIC DATA · REFRESHES AUTOMATICALLY</small></article>
+            <article class="lab-card lab-card--thm" data-index="02" aria-label="TryHackMe public profile"><a class="thm-profile-link" href="https://tryhackme.com/p/0xNX" target="_blank" rel="noreferrer" aria-label="Open 0xNX public TryHackMe profile"></a><span class="thm-profile-label">02 / TRYHACKME · PUBLIC PROFILE</span><h3>TryHackMe</h3><p>0xA Wizard · Offensive Security</p><div class="thm-stats"><div class="thm-stat"><b>55</b><small>Capability</small></div><div class="thm-stat"><b>Gold</b><small>Top league</small></div><div class="thm-stat"><b>Top 3%</b><small>Ranking</small></div><div class="thm-stat"><b>43</b><small>Best streak</small></div></div><small class="thm-sync">VIEW PUBLIC PROFILE ↗</small></article>
+            <article class="lab-card" data-index="03"><span>03 / SYSTEMS</span><h3>VulnHub</h3><p>Independent vulnerable-machine practice from reconnaissance through root.</p></article>
+            <article class="lab-card" data-index="04"><span>04 / DOMAIN</span><h3>Active Directory</h3><p>Learning to map relationships, find weak paths, and move intentionally.</p></article>
           </div>
         </div>
       </section>
@@ -554,12 +589,22 @@
 
       <section class="section" id="writeups" aria-labelledby="writeups-title">
         <div class="shell">
-          <div class="section-head"><div><p class="eyebrow">06 · research log</p><h2 id="writeups-title">Writeups.</h2></div><span class="section-number">/ 01 PUBLISHED</span></div>
-          <div class="empty-terminal">
-            <div class="command">$ ls ./writeups</div>
-            <h3>How I passed CPTS at 16.</h3>
-            <p>My experience preparing for and passing the Hack The Box Certified Penetration Testing Specialist certification: 31 weeks of study, 14/14 flags, and a successful report submission.</p>
-            <a class="button button--ghost" href="cpts-writeup.html" style="position: relative; margin-top: 1.9rem;">Open write-up <span>↗</span></a>
+          <div class="section-head"><div><p class="eyebrow">06 · research log</p><h2 id="writeups-title">Writeups.</h2></div><span class="section-number">/ 02 PUBLISHED</span></div>
+          <div class="writeup-grid">
+            <article class="writeup-card" data-mark="01">
+              <span class="writeup-kicker">01 / CPTS · SEPTEMBER 2026</span>
+              <h3>How I passed CPTS at 16.</h3>
+              <p>31 weeks of study, 14/14 flags, and the lessons I learned while preparing for and passing CPTS.</p>
+              <div class="meta-row"><span class="tag">CERTIFICATION</span><span class="tag">14/14 FLAGS</span></div>
+              <a class="button button--ghost" href="cpts-writeup.html">Open write-up <span>↗</span></a>
+            </article>
+            <article class="writeup-card writeup-card--enigma" data-mark="02">
+              <span class="writeup-kicker">02 / HTB MACHINE · DECEMBER 2026</span>
+              <h3>Enigma — Retired.</h3>
+              <p>An Easy Linux machine covering NFS enumeration, credential reuse, command injection, pivoting, and privilege escalation.</p>
+              <div class="meta-row"><span class="tag">LINUX</span><span class="tag">EASY</span><span class="tag">RETIRED</span></div>
+              <a class="button button--ghost" href="enigma-writeup.html">Open write-up <span>↗</span></a>
+            </article>
           </div>
         </div>
       </section>
@@ -575,7 +620,7 @@
             <div class="contact-links">
               <a class="contact-link" href="https://github.com/0xNX-leet" target="_blank" rel="noreferrer"><div><span>GitHub</span><small>0xNX-leet</small></div><b>↗</b></a>
               <a class="contact-link" href="https://www.linkedin.com/in/ahmet-t-051b58359/" target="_blank" rel="noreferrer"><div><span>LinkedIn</span><small>Ahmet T.</small></div><b>↗</b></a>
-              <a class="contact-link" href="https://profile.hackthebox.com/profile/019c33e3-9134-7380-a755-2344b7823651?utm_medium=copy_url" target="_blank" rel="noreferrer"><div><span>Hack The Box</span><small>0xNX</small></div><b>↗</b></a>
+              <a class="contact-link" href="https://app.hackthebox.com/public/users/2149586" target="_blank" rel="noreferrer"><div><span>Hack The Box</span><small>0xNX</small></div><b>↗</b></a>
               <a class="contact-link" href="https://tryhackme.com/p/0xNX" target="_blank" rel="noreferrer"><div><span>TryHackMe</span><small>0xNX</small></div><b>↗</b></a>
               <a class="contact-link" href="https://discord.com/users/1293651907935735839" target="_blank" rel="noreferrer"><div><span>Discord</span><small>direct connection</small></div><b>↗</b></a>
             </div>
@@ -651,6 +696,29 @@
       } else {
         heroName.classList.add('is-revealed');
       }
+
+      const setHtbText = (selector, value) => {
+        const element = document.querySelector(selector);
+        if (element && value !== undefined && value !== null) element.textContent = value;
+      };
+
+      fetch('htb-stats.json', { cache: 'no-store' })
+        .then((response) => response.ok ? response.json() : Promise.reject(new Error('HTB stats unavailable')))
+        .then((stats) => {
+          const machines = stats.machines || {};
+          const difficulty = Object.fromEntries((machines.difficulties || []).map((item) => [item.name, item.owned]));
+          const completed = machines.solved ?? 0;
+          setHtbText('#htb-machines', completed);
+          setHtbText('#htb-total', machines.total ?? '—');
+          setHtbText('#htb-easy', difficulty.Easy ?? 0);
+          setHtbText('#htb-medium', difficulty.Medium ?? 0);
+          setHtbText('#htb-summary', `${completed} machines across ${difficulty.Easy ?? 0} Easy, ${difficulty.Medium ?? 0} Medium, ${difficulty.Hard ?? 0} Hard, and ${difficulty.Insane ?? 0} Insane.`);
+          if (stats.updatedAt) {
+            const updated = new Date(stats.updatedAt);
+            setHtbText('#htb-sync', `SYNCED ${updated.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()} · AUTO-REFRESHES EVERY 6H`);
+          }
+        })
+        .catch(() => setHtbText('#htb-sync', 'PUBLIC SNAPSHOT · AUTO-REFRESHES EVERY 6H'));
     </script>
   </body>
 </html>
