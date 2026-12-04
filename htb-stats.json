@@ -1,16 +1,28 @@
 {
-  "updatedAt": "2026-12-02T16:30:00Z",
+  "updatedAt": "2026-12-04T07:59:01Z",
   "profile": {
     "name": "0xNX"
   },
   "machines": {
-    "solved": 31,
+    "solved": 32,
     "total": 563,
     "difficulties": [
-      { "name": "Easy", "owned": 18 },
-      { "name": "Medium", "owned": 11 },
-      { "name": "Hard", "owned": 1 },
-      { "name": "Insane", "owned": 1 }
+      {
+        "name": "Easy",
+        "owned": 19
+      },
+      {
+        "name": "Medium",
+        "owned": 11
+      },
+      {
+        "name": "Hard",
+        "owned": 1
+      },
+      {
+        "name": "Insane",
+        "owned": 1
+      }
     ]
   }
 }
