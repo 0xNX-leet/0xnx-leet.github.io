@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-04T07:59:01Z",
+  "updatedAt": "2026-12-04T20:56:17Z",
   "profile": {
     "name": "0xNX"
   },
   "machines": {
-    "solved": 32,
+    "solved": 33,
     "total": 563,
     "difficulties": [
       {
         "name": "Easy",
-        "owned": 19
+        "owned": 20
       },
       {
         "name": "Medium",
